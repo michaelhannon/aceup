@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AceUp — Local Tennis Community</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream:   #FAF8F3;
+  --cream2:  #F2EFE7;
+  --green:   #1B3A2D;
+  --green2:  #2E5C44;
+  --green3:  #3E7A5C;
+  --gold:    #B8965A;
+  --gold2:   #D4AD72;
+  --ink:     #0D0D0D;
+  --ink2:    #2A2A2A;
+  --muted:   #8A8A7E;
+  --border:  #E2DDD4;
+  --border2: rgba(27,58,45,0.12);
+  --white:   #FFFFFF;
+  --loss:    #8B3A3A;
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--cream);
+  color: var(--ink);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── LOADER ── */
+#loader {
+  position: fixed; inset: 0; z-index: 9999;
+  background: var(--green);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 20px;
+  transition: opacity 0.7s ease, visibility 0.7s;
+}
+#loader.out { opacity: 0; visibility: hidden; }
+.loader-ring {
+  width: 56px; height: 56px; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.15);
+  border-top-color: var(--gold);
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loader-word {
+  font-family: 'Cormorant Garamond'; font-size: 1.5rem;
+  letter-spacing: 0.4em; color: var(--cream); font-weight: 400;
+  text-transform: uppercase;
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  height: 68px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 52px;
+  background: rgba(250,248,243,0.94);
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo {
+  font-family: 'Cormorant Garamond'; font-size: 1.55rem;
+  font-weight: 700; letter-spacing: 0.12em; color: var(--green);
+  text-transform: uppercase; cursor: pointer; text-decoration: none;
+}
+.nav-logo span { color: var(--gold); }
+.nav-center { display: flex; gap: 36px; }
+.nav-center a {
+  font-size: 0.82rem; font-weight: 500; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--muted);
+  text-decoration: none; cursor: pointer; transition: color 0.2s;
+  border-bottom: 1px solid transparent; padding-bottom: 2px;
+}
+.nav-center a:hover { color: var(--green); }
+.nav-right { display: flex; align-items: center; gap: 16px; }
+.btn-ghost {
+  font-family: 'Outfit'; font-size: 0.82rem; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--green); background: transparent;
+  border: 1px solid var(--green); padding: 9px 22px; border-radius: 2px;
+  cursor: pointer; transition: all 0.22s;
+}
+.btn-ghost:hover { background: var(--green); color: var(--cream); }
+.btn-solid {
+  font-family: 'Outfit'; font-size: 0.82rem; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--cream); background: var(--green);
+  border: 1px solid var(--green); padding: 9px 22px; border-radius: 2px;
+  cursor: pointer; transition: all 0.22s;
+}
+.btn-solid:hover { background: var(--green2); border-color: var(--green2); }
+.avatar-circle {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--green); color: var(--cream);
+  font-family: 'Outfit'; font-weight: 600; font-size: 0.82rem;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; border: 2px solid var(--green2);
+  transition: opacity 0.2s;
+}
+.avatar-circle:hover { opacity: 0.8; }
+#user-nav { display: none; align-items: center; gap: 0; }
+.nav-user-links { display: flex; gap: 32px; margin-right: 28px; }
+.nav-user-links a {
+  font-size: 0.82rem; font-weight: 500; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--muted);
+  text-decoration: none; cursor: pointer; transition: color 0.2s;
+}
+.nav-user-links a:hover { color: var(--green); }
+
+/* ── PAGES ── */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ── HERO ── */
+#page-home {
+  min-height: 100vh;
+  background: var(--green);
+  position: relative; overflow: hidden;
+}
+.hero-geo {
+  position: absolute; inset: 0; opacity: 0.06;
+  background-image:
+    linear-gradient(0deg, transparent 49.5%, rgba(250,248,243,1) 49.5%, rgba(250,248,243,1) 50.5%, transparent 50.5%),
+    linear-gradient(90deg, transparent 24.5%, rgba(250,248,243,1) 24.5%, rgba(250,248,243,1) 25.5%, transparent 25.5%,
+      transparent 74.5%, rgba(250,248,243,1) 74.5%, rgba(250,248,243,1) 75.5%, transparent 75.5%),
+    linear-gradient(0deg, transparent 33%, rgba(250,248,243,1) 33%, rgba(250,248,243,1) 33.8%, transparent 33.8%,
+      transparent 66.2%, rgba(250,248,243,1) 66.2%, rgba(250,248,243,1) 67%, transparent 67%);
+  background-size: 100% 100%;
+}
+.hero-grain {
+  position: absolute; inset: 0; opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat; background-size: 200px 200px;
+}
+.hero-inner {
+  position: relative; z-index: 2;
+  min-height: 100vh;
+  display: grid; grid-template-columns: 1fr 1fr;
+  align-items: center;
+  padding: 68px 52px 0;
+  max-width: 1400px; margin: 0 auto;
+}
+.hero-left { padding: 80px 0; }
+.hero-eyebrow {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 40px;
+  animation: riseIn 0.8s ease both;
+}
+.eyebrow-line { width: 40px; height: 1px; background: var(--gold); }
+.eyebrow-text {
+  font-size: 0.75rem; font-weight: 500; letter-spacing: 0.22em;
+  text-transform: uppercase; color: var(--gold);
+}
+.hero-h1 {
+  font-family: 'Cormorant Garamond';
+  font-size: clamp(4.2rem, 7vw, 7.5rem);
+  font-weight: 600; line-height: 0.9;
+  color: var(--cream); letter-spacing: -0.01em;
+  margin-bottom: 36px;
+  animation: riseIn 0.8s 0.12s ease both;
+}
+.hero-h1 em {
+  font-style: italic; color: var(--gold); display: block;
+}
+.hero-body {
+  font-size: 1rem; font-weight: 300; line-height: 1.8;
+  color: rgba(250,248,243,0.55); max-width: 440px;
+  margin-bottom: 48px;
+  animation: riseIn 0.8s 0.22s ease both;
+}
+.hero-actions {
+  display: flex; gap: 14px;
+  animation: riseIn 0.8s 0.32s ease both;
+}
+.btn-gold {
+  font-family: 'Outfit'; font-size: 0.82rem; font-weight: 600;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--ink); background: var(--gold);
+  border: none; padding: 14px 32px; border-radius: 2px;
+  cursor: pointer; transition: all 0.22s;
+}
+.btn-gold:hover { background: var(--gold2); transform: translateY(-1px); }
+.btn-outline-cream {
+  font-family: 'Outfit'; font-size: 0.82rem; font-weight: 500;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: rgba(250,248,243,0.7); background: transparent;
+  border: 1px solid rgba(250,248,243,0.25); padding: 14px 32px; border-radius: 2px;
+  cursor: pointer; transition: all 0.22s;
+}
+.btn-outline-cream:hover { border-color: var(--cream); color: var(--cream); }
+
+.hero-right {
+  display: flex; align-items: center; justify-content: flex-end;
+  padding: 80px 0;
+  animation: riseIn 0.9s 0.2s ease both;
+}
+.hero-card {
+  background: rgba(250,248,243,0.06);
+  border: 1px solid rgba(250,248,243,0.1);
+  backdrop-filter: blur(8px);
+  border-radius: 4px; padding: 44px 40px;
+  width: 360px;
+}
+.hero-card-label {
+  font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 28px;
+  display: flex; align-items: center; gap: 10px;
+}
+.hero-card-label::after { content: ''; flex: 1; height: 1px; background: rgba(184,150,90,0.3); }
+.mini-player {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 0; border-bottom: 1px solid rgba(250,248,243,0.07);
+}
+.mini-player:last-of-type { border-bottom: none; }
+.mp-rank {
+  font-family: 'Cormorant Garamond'; font-size: 1.4rem; font-weight: 600;
+  color: rgba(250,248,243,0.25); width: 28px; text-align: center;
+}
+.mp-avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--green2); display: flex; align-items: center;
+  justify-content: center; font-size: 0.75rem; font-weight: 600;
+  color: var(--cream); flex-shrink: 0;
+}
+.mp-info { flex: 1; }
+.mp-name { font-size: 0.88rem; font-weight: 600; color: var(--cream); }
+.mp-detail { font-size: 0.72rem; color: rgba(250,248,243,0.4); margin-top: 2px; }
+.mp-wins {
+  font-family: 'Cormorant Garamond'; font-size: 1.2rem; font-weight: 600;
+  color: var(--gold);
+}
+
+.hero-stats {
+  position: relative; z-index: 2;
+  display: grid; grid-template-columns: repeat(4,1fr);
+  border-top: 1px solid rgba(250,248,243,0.1);
+  max-width: 1400px; margin: 0 auto;
+}
+.hs-item {
+  padding: 32px 52px; border-right: 1px solid rgba(250,248,243,0.08);
+}
+.hs-item:last-child { border-right: none; }
+.hs-num {
+  font-family: 'Cormorant Garamond'; font-size: 2.8rem; font-weight: 600;
+  color: var(--cream); line-height: 1;
+}
+.hs-label { font-size: 0.72rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(250,248,243,0.35); margin-top: 6px; }
+
+@keyframes riseIn { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── FEATURES SECTION ── */
+.features {
+  background: var(--cream); padding: 120px 52px;
+  max-width: 1400px; margin: 0 auto;
+}
+.section-header { margin-bottom: 72px; }
+.section-eyebrow {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 18px;
+}
+.section-eyebrow span {
+  font-size: 0.72rem; font-weight: 600; letter-spacing: 0.22em;
+  text-transform: uppercase; color: var(--gold);
+}
+.section-eyebrow::before { content: ''; width: 32px; height: 1px; background: var(--gold); }
+.section-title {
+  font-family: 'Cormorant Garamond'; font-size: clamp(2.6rem, 4vw, 4.2rem);
+  font-weight: 600; line-height: 1; color: var(--green); letter-spacing: -0.01em;
+}
+.section-title em { font-style: italic; color: var(--gold); }
+.feat-grid {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  gap: 1px; background: var(--border);
+}
+.feat-card {
+  background: var(--cream); padding: 48px 40px;
+  transition: background 0.25s;
+  position: relative;
+}
+.feat-card:hover { background: var(--cream2); }
+.feat-icon {
+  width: 44px; height: 44px; margin-bottom: 28px;
+}
+.feat-icon svg { width: 100%; height: 100%; }
+.feat-card h3 {
+  font-family: 'Cormorant Garamond'; font-size: 1.45rem; font-weight: 600;
+  color: var(--green); margin-bottom: 14px; letter-spacing: -0.01em;
+}
+.feat-card p { font-size: 0.88rem; font-weight: 300; line-height: 1.8; color: var(--muted); }
+.feat-num {
+  position: absolute; top: 32px; right: 32px;
+  font-family: 'Cormorant Garamond'; font-size: 3rem; font-weight: 600;
+  color: var(--border); line-height: 1;
+}
+
+/* ── MODAL ── */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 500;
+  background: rgba(13,13,13,0.65); backdrop-filter: blur(6px);
+  display: none; align-items: center; justify-content: center; padding: 20px;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--cream); border: 1px solid var(--border);
+  border-radius: 4px; padding: 52px 48px;
+  width: 100%; max-width: 460px; position: relative;
+  animation: riseIn 0.3s ease;
+}
+.modal-close {
+  position: absolute; top: 20px; right: 20px;
+  width: 32px; height: 32px; border: 1px solid var(--border);
+  background: transparent; border-radius: 2px;
+  cursor: pointer; color: var(--muted); font-size: 1rem;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s; font-family: 'Outfit';
+}
+.modal-close:hover { background: var(--cream2); color: var(--ink); }
+.modal-eyebrow {
+  font-size: 0.7rem; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 8px;
+}
+.modal h2 {
+  font-family: 'Cormorant Garamond'; font-size: 2.4rem; font-weight: 600;
+  color: var(--green); margin-bottom: 28px; line-height: 1;
+}
+.tab-bar {
+  display: flex; border-bottom: 1px solid var(--border);
+  margin-bottom: 32px; gap: 0;
+}
+.t-btn {
+  flex: 1; padding: 12px 0; border: none; border-bottom: 2px solid transparent;
+  background: transparent; font-family: 'Outfit'; font-size: 0.8rem;
+  font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--muted); cursor: pointer; transition: all 0.2s;
+  margin-bottom: -1px;
+}
+.t-btn.active { color: var(--green); border-bottom-color: var(--green); }
+.fg { margin-bottom: 18px; }
+.fg label {
+  display: block; font-size: 0.7rem; font-weight: 600;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px;
+}
+.fg input, .fg select {
+  width: 100%; padding: 12px 16px; border-radius: 2px;
+  background: var(--white); border: 1px solid var(--border);
+  color: var(--ink); font-family: 'Outfit'; font-size: 0.92rem;
+  outline: none; transition: border-color 0.2s;
+}
+.fg input:focus, .fg select:focus { border-color: var(--green); }
+.fg select option { background: var(--white); }
+.btn-block {
+  width: 100%; padding: 14px; border-radius: 2px;
+  background: var(--green); color: var(--cream);
+  border: none; font-family: 'Outfit'; font-weight: 600;
+  font-size: 0.85rem; letter-spacing: 0.1em; text-transform: uppercase;
+  cursor: pointer; transition: all 0.22s; margin-top: 8px;
+}
+.btn-block:hover { background: var(--green2); }
+.btn-block.alt {
+  background: transparent; color: var(--green);
+  border: 1px solid var(--border);
+}
+.btn-block.alt:hover { background: var(--cream2); }
+.modal-divider {
+  display: flex; align-items: center; gap: 12px;
+  margin: 18px 0; color: var(--muted); font-size: 0.75rem;
+}
+.modal-divider::before, .modal-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* ── DASHBOARD ── */
+#page-dashboard {
+  padding: 68px 0 0; min-height: 100vh; background: var(--cream2);
+}
+.inner { max-width: 1300px; margin: 0 auto; padding: 52px 52px; }
+.pg-header { margin-bottom: 44px; }
+.pg-header-eyebrow {
+  font-size: 0.7rem; font-weight: 600; letter-spacing: 0.22em;
+  text-transform: uppercase; color: var(--gold); margin-bottom: 10px;
+}
+.pg-header h1 {
+  font-family: 'Cormorant Garamond'; font-size: 3rem; font-weight: 600;
+  line-height: 1; color: var(--green); letter-spacing: -0.01em;
+}
+.pg-header h1 em { font-style: italic; }
+.pg-header p { color: var(--muted); font-size: 0.9rem; margin-top: 8px; font-weight: 300; }
+
+.dash-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-rows: auto auto;
+  gap: 16px;
+}
+.dc {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 3px; padding: 28px 28px;
+}
+.dc.span2 { grid-column: span 2; }
+.dc-label {
+  font-size: 0.68rem; font-weight: 700; letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 22px;
+  display: flex; align-items: center; gap: 10px;
+}
+.dc-label .ct {
+  background: var(--green); color: var(--cream); font-size: 0.65rem;
+  padding: 2px 8px; border-radius: 20px;
+}
+
+.game-row {
+  display: flex; align-items: center; gap: 16px;
+  padding: 14px 0; border-bottom: 1px solid var(--border);
+}
+.game-row:last-child { border-bottom: none; padding-bottom: 0; }
+.g-date {
+  min-width: 48px; height: 48px; border: 1px solid var(--border);
+  border-radius: 2px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; flex-shrink: 0;
+}
+.g-date .gd { font-family: 'Cormorant Garamond'; font-size: 1.5rem; font-weight: 600; color: var(--green); line-height: 1; }
+.g-date .gm { font-size: 0.6rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.g-info { flex: 1; }
+.g-opp { font-weight: 600; font-size: 0.9rem; color: var(--ink); }
+.g-loc { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+.g-time {
+  font-size: 0.78rem; font-weight: 600; color: var(--green);
+  background: rgba(27,58,45,0.06); padding: 4px 12px;
+  border-radius: 2px; border: 1px solid rgba(27,58,45,0.12);
+  white-space: nowrap;
+}
+
+.big-stat {
+  font-family: 'Cormorant Garamond'; font-size: 4.5rem; font-weight: 600;
+  color: var(--green); line-height: 1; margin: 8px 0 4px;
+}
+.stat-sub { font-size: 0.78rem; color: var(--muted); font-weight: 300; }
+.stat-sub.pos { color: var(--green3); }
+.twin-stats {
+  display: flex; gap: 12px; margin-top: 18px;
+}
+.ts-box {
+  flex: 1; padding: 14px; background: var(--cream2);
+  border-radius: 2px; text-align: center;
+}
+.ts-val { font-family: 'Cormorant Garamond'; font-size: 1.9rem; font-weight: 600; }
+.ts-lbl { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+.ts-box.g .ts-val { color: var(--green); }
+.ts-box.r .ts-val { color: var(--loss); }
+
+.result-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 0; border-bottom: 1px solid var(--border);
+}
+.result-row:last-child { border-bottom: none; }
+.r-opp { flex: 1; font-size: 0.88rem; font-weight: 500; color: var(--ink); }
+.r-score { font-family: 'Cormorant Garamond'; font-size: 1.15rem; font-weight: 600; color: var(--green); }
+.pill {
+  font-size: 0.62rem; font-weight: 700; letter-spacing: 0.1em;
+  text-transform: uppercase; padding: 3px 9px; border-radius: 2px;
+}
+.pill.w { background: rgba(27,58,45,0.08); color: var(--green2); border: 1px solid rgba(27,58,45,0.15); }
+.pill.l { background: rgba(139,58,58,0.07); color: var(--loss); border: 1px solid rgba(139,58,58,0.15); }
+
+.alert-row {
+  display: flex; align-items: flex-start; gap: 14px;
+  padding: 14px 0; border-bottom: 1px solid var(--border);
+  cursor: pointer; transition: background 0.15s;
+}
+.alert-row:last-child { border-bottom: none; }
+.ar-icon {
+  width: 34px; height: 34px; flex-shrink: 0; border-radius: 2px;
+  display: flex; align-items: center; justify-content: center;
+}
+.ar-icon.a { background: rgba(27,58,45,0.08); }
+.ar-icon.b { background: rgba(184,150,90,0.12); }
+.ar-icon.c { background: rgba(27,58,45,0.05); }
+.ar-icon svg { width: 16px; height: 16px; }
+.ar-body { flex: 1; }
+.ar-body h4 { font-size: 0.85rem; font-weight: 600; color: var(--ink); margin-bottom: 2px; }
+.ar-body p { font-size: 0.77rem; color: var(--muted); font-weight: 300; line-height: 1.4; }
+.ar-when { font-size: 0.72rem; color: var(--muted); white-space: nowrap; padding-top: 2px; font-weight: 500; }
+
+.rank-block { margin-top: 6px; }
+.rank-big { font-family: 'Cormorant Garamond'; font-size: 4.5rem; font-weight: 600; color: var(--green); line-height: 1; }
+.rank-context { font-size: 0.78rem; color: var(--muted); margin: 4px 0 18px; font-weight: 300; }
+.rival-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+}
+.rival-row:last-child { border-bottom: none; }
+.rr-num { font-family: 'Cormorant Garamond'; font-size: 1.2rem; font-weight: 600; color: var(--muted); width: 22px; }
+.rr-av {
+  width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+  background: var(--green2); color: var(--cream); font-size: 0.7rem;
+  font-weight: 600; display: flex; align-items: center; justify-content: center;
+}
+.rr-name { flex: 1; font-size: 0.85rem; font-weight: 500; }
+.rr-wins { font-size: 0.8rem; color: var(--muted); }
+
+.pg-action {
+  display: inline-flex; margin-top: 18px;
+  font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--green); cursor: pointer;
+  border-bottom: 1px solid var(--green); padding-bottom: 1px;
+  transition: color 0.2s, border-color 0.2s;
+}
+.pg-action:hover { color: var(--gold); border-color: var(--gold); }
+
+/* ── SCHEDULE ── */
+#page-schedule { padding: 68px 0 0; min-height: 100vh; background: var(--cream2); }
+.sched-layout { display: grid; grid-template-columns: 1fr 380px; gap: 20px; margin-top: 0; }
+.form-card {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 3px; padding: 36px;
+}
+.form-card h3 {
+  font-family: 'Cormorant Garamond'; font-size: 1.6rem; font-weight: 600;
+  color: var(--green); margin-bottom: 28px;
+}
+.surface-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin-bottom: 0; }
+.surf-opt {
+  padding: 14px 10px; border: 1px solid var(--border); border-radius: 2px;
+  text-align: center; cursor: pointer; transition: all 0.2s; background: var(--cream2);
+}
+.surf-opt.sel { border-color: var(--green); background: rgba(27,58,45,0.05); }
+.surf-dot { width: 10px; height: 10px; border-radius: 50%; margin: 0 auto 8px; }
+.surf-dot.hard { background: #4682B4; }
+.surf-dot.clay { background: #B87333; }
+.surf-dot.grass { background: var(--green3); }
+.surf-dot.indoor { background: var(--muted); }
+.surf-opt span { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink); }
+
+.player-tile {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px; border: 1px solid var(--border);
+  border-radius: 2px; cursor: pointer; transition: all 0.2s;
+  background: var(--cream2); margin-bottom: 8px;
+}
+.player-tile:hover, .player-tile.sel { background: var(--white); border-color: var(--green); }
+.pt-av {
+  width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.72rem; font-weight: 700; color: var(--cream);
+}
+.pt-info { flex: 1; }
+.pt-name { font-weight: 600; font-size: 0.88rem; }
+.pt-sub { font-size: 0.72rem; color: var(--muted); margin-top: 1px; }
+.pt-rating { font-size: 0.78rem; font-weight: 600; color: var(--green); }
+
+/* ── SCORES ── */
+#page-scores { padding: 68px 0 0; min-height: 100vh; background: var(--cream2); }
+.set-block { margin-bottom: 4px; }
+.set-head { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.set-row { display: grid; grid-template-columns: 1fr 32px 1fr; gap: 10px; align-items: center; margin-bottom: 16px; }
+.set-inp {
+  padding: 14px; border: 1px solid var(--border); border-radius: 2px;
+  background: var(--white); text-align: center;
+  font-family: 'Cormorant Garamond'; font-size: 2rem; font-weight: 600;
+  color: var(--green); outline: none; transition: border-color 0.2s; width: 100%;
+}
+.set-inp:focus { border-color: var(--green); }
+.set-dash { text-align: center; font-family: 'Cormorant Garamond'; font-size: 1.4rem; color: var(--muted); }
+.add-set {
+  width: 100%; padding: 12px; border: 1px dashed var(--border); border-radius: 2px;
+  background: transparent; font-family: 'Outfit'; font-size: 0.78rem;
+  font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--muted); cursor: pointer; transition: all 0.2s; margin-bottom: 20px;
+}
+.add-set:hover { border-color: var(--green); color: var(--green); }
+
+.history-table { width: 100%; border-collapse: collapse; }
+.history-table th {
+  text-align: left; padding: 12px 20px;
+  font-size: 0.68rem; font-weight: 700; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--border);
+}
+.history-table td { padding: 16px 20px; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+.history-table tbody tr:last-child td { border-bottom: none; }
+.history-table tbody tr:hover td { background: var(--cream2); }
+.score-val { font-family: 'Cormorant Garamond'; font-size: 1.15rem; font-weight: 600; }
+
+/* ── LEADERBOARD ── */
+#page-leaderboard { padding: 68px 0 0; min-height: 100vh; background: var(--cream2); }
+.lb-table { width: 100%; border-collapse: collapse; }
+.lb-table th {
+  text-align: left; padding: 14px 24px;
+  font-size: 0.68rem; font-weight: 700; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--border);
+}
+.lb-table td { padding: 18px 24px; border-bottom: 1px solid var(--border); }
+.lb-table tbody tr:last-child td { border-bottom: none; }
+.lb-table tbody tr:hover td { background: var(--cream2); }
+.lb-rank { font-family: 'Cormorant Garamond'; font-size: 1.6rem; font-weight: 600; color: var(--muted); }
+.lb-rank.r1 { color: var(--gold); }
+.lb-rank.r2 { color: #8A8A8A; }
+.lb-rank.r3 { color: #A0785A; }
+.lb-av {
+  width: 38px; height: 38px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.75rem; font-weight: 700; color: var(--cream);
+}
+.lb-name { font-weight: 600; font-size: 0.9rem; }
+.lb-loc { font-size: 0.75rem; color: var(--muted); margin-top: 1px; }
+.lb-wins-v { font-family: 'Cormorant Garamond'; font-size: 1.5rem; font-weight: 600; color: var(--green); }
+.ntrp {
+  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em;
+  color: var(--green); background: rgba(27,58,45,0.07);
+  border: 1px solid rgba(27,58,45,0.15); padding: 3px 10px; border-radius: 2px;
+  display: inline-block;
+}
+
+/* ── PROFILE ── */
+#page-profile { padding: 68px 0 0; min-height: 100vh; background: var(--cream2); }
+.profile-banner {
+  background: var(--green); padding: 52px;
+  display: flex; gap: 36px; align-items: flex-end;
+  position: relative; overflow: hidden;
+}
+.profile-banner::before {
+  content: ''; position: absolute; inset: 0; opacity: 0.04;
+  background-image:
+    linear-gradient(0deg, transparent 49.5%, rgba(250,248,243,1) 49.5%, rgba(250,248,243,1) 50.5%, transparent 50.5%),
+    linear-gradient(90deg, transparent 24.5%, rgba(250,248,243,1) 24.5%, rgba(250,248,243,1) 25.5%, transparent 25.5%);
+}
+.prof-av {
+  width: 88px; height: 88px; border-radius: 50%;
+  background: var(--green2); border: 2px solid var(--gold);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Cormorant Garamond'; font-size: 2rem; font-weight: 600;
+  color: var(--cream); flex-shrink: 0; position: relative; z-index: 1;
+}
+.prof-meta { position: relative; z-index: 1; }
+.prof-meta h2 {
+  font-family: 'Cormorant Garamond'; font-size: 2.8rem; font-weight: 600;
+  color: var(--cream); line-height: 1; letter-spacing: -0.01em;
+}
+.prof-meta .tags { display: flex; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
+.prof-tag {
+  font-size: 0.72rem; font-weight: 600; letter-spacing: 0.12em;
+  text-transform: uppercase; color: rgba(250,248,243,0.55);
+  border: 1px solid rgba(250,248,243,0.15); padding: 4px 14px; border-radius: 2px;
+}
+.prof-stats {
+  display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-top: 28px;
+}
+.ps-box {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 3px; padding: 22px 20px;
+}
+.ps-val { font-family: 'Cormorant Garamond'; font-size: 2.4rem; font-weight: 600; color: var(--green); line-height: 1; }
+.ps-lbl { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+
+/* ── ALERTS PAGE ── */
+#page-alerts { padding: 68px 0 0; min-height: 100vh; background: var(--cream2); }
+.pref-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 0; border-bottom: 1px solid var(--border);
+}
+.pref-row:last-child { border-bottom: none; }
+.pref-label { font-weight: 600; font-size: 0.88rem; margin-bottom: 3px; }
+.pref-sub { font-size: 0.78rem; color: var(--muted); font-weight: 300; }
+.toggle {
+  position: relative; width: 44px; height: 24px; cursor: pointer;
+  flex-shrink: 0;
+}
+.toggle input { opacity: 0; width: 0; height: 0; }
+.tog-track {
+  position: absolute; inset: 0; border-radius: 24px;
+  background: var(--border); transition: background 0.25s;
+  border: 1px solid var(--border);
+}
+.tog-track::before {
+  content: ''; position: absolute;
+  width: 18px; height: 18px; left: 2px; top: 2px; border-radius: 50%;
+  background: var(--white); transition: transform 0.25s;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+}
+.toggle input:checked + .tog-track { background: var(--green); border-color: var(--green); }
+.toggle input:checked + .tog-track::before { transform: translateX(20px); }
+
+.alert-card {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 3px; padding: 20px 24px;
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: 8px; cursor: pointer; transition: all 0.2s;
+}
+.alert-card:hover { border-color: var(--green); transform: translateX(3px); }
+.ac-icon {
+  width: 42px; height: 42px; border-radius: 2px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.ac-icon svg { width: 18px; height: 18px; }
+.ac-body { flex: 1; }
+.ac-body h4 { font-size: 0.88rem; font-weight: 600; color: var(--ink); margin-bottom: 3px; }
+.ac-body p { font-size: 0.78rem; color: var(--muted); font-weight: 300; }
+.ac-when { font-size: 0.75rem; font-weight: 600; color: var(--green); white-space: nowrap; }
+
+/* ── TOAST ── */
+#toast {
+  position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%) translateY(80px);
+  background: var(--green); color: var(--cream); padding: 13px 28px; border-radius: 2px;
+  font-weight: 600; font-size: 0.82rem; letter-spacing: 0.06em; text-transform: uppercase;
+  z-index: 9000; transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  white-space: nowrap; box-shadow: 0 6px 32px rgba(27,58,45,0.25);
+}
+#toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--cream2); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 960px) {
+  nav { padding: 0 24px; }
+  .hero-inner { grid-template-columns: 1fr; padding: 68px 24px 0; }
+  .hero-right { display: none; }
+  .hero-stats { grid-template-columns: repeat(2,1fr); }
+  .hs-item { padding: 24px; }
+  .features { padding: 72px 24px; }
+  .feat-grid { grid-template-columns: 1fr; }
+  .inner { padding: 40px 24px; }
+  .dash-grid { grid-template-columns: 1fr; }
+  .dc.span2 { grid-column: span 1; }
+  .sched-layout { grid-template-columns: 1fr; }
+  .prof-stats { grid-template-columns: 1fr 1fr; }
+  .profile-banner { flex-direction: column; align-items: flex-start; }
+  #page-scores .inner > div:first-child { max-width: 100%; }
+}
+
+.fade-in { animation: riseIn 0.5s ease both; }
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-ring"></div>
+  <div class="loader-word">AceUp</div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" onclick="goTo('home')">Ace<span>Up</span></a>
+  <div id="public-nav" class="nav-center">
+    <a onclick="goTo('home')">Home</a>
+    <a onclick="goTo('leaderboard')">Leaderboard</a>
+    <a onclick="openAuth('signup')">How It Works</a>
+  </div>
+  <div id="public-actions" class="nav-right">
+    <button class="btn-ghost" onclick="openAuth('login')">Sign In</button>
+    <button class="btn-solid" onclick="openAuth('signup')">Join Free</button>
+  </div>
+  <div id="user-nav">
+    <div class="nav-user-links">
+      <a onclick="goTo('dashboard')">Dashboard</a>
+      <a onclick="goTo('schedule')">Schedule</a>
+      <a onclick="goTo('scores')">Scores</a>
+      <a onclick="goTo('alerts')">Alerts</a>
+      <a onclick="goTo('leaderboard')">Rankings</a>
+    </div>
+    <div class="avatar-circle" id="av-btn" onclick="goTo('profile')">M</div>
+  </div>
+</nav>
+
+<!-- AUTH MODAL -->
+<div class="modal-overlay" id="auth-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeAuth()">&#x2715;</button>
+    <div class="modal-eyebrow">Welcome to AceUp</div>
+    <h2>Your Local<br>Tennis Network</h2>
+    <div class="tab-bar">
+      <button class="t-btn active" id="tab-in" onclick="switchTab('login')">Sign In</button>
+      <button class="t-btn" id="tab-up" onclick="switchTab('signup')">Create Account</button>
+    </div>
+    <div id="login-form">
+      <div class="fg"><label>Email</label><input type="email" id="li-email" placeholder="your@email.com"></div>
+      <div class="fg"><label>Password</label><input type="password" id="li-pass" placeholder="&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;&#x2022;"></div>
+      <button class="btn-block" onclick="doLogin()">Sign In</button>
+      <div class="modal-divider">or</div>
+      <button class="btn-block alt" onclick="demoLogin()">Continue with Demo Account</button>
+    </div>
+    <div id="signup-form" style="display:none">
+      <div class="fg"><label>Full Name</label><input type="text" id="ru-name" placeholder="Alex Johnson"></div>
+      <div class="fg"><label>Email</label><input type="email" id="ru-email" placeholder="your@email.com"></div>
+      <div class="fg"><label>City / Town</label><input type="text" id="ru-city" placeholder="e.g. Oceanport, NJ"></div>
+      <div class="fg">
+        <label>NTRP Skill Level</label>
+        <select id="ru-skill">
+          <option value="">Select your level</option>
+          <option>2.5 — Beginner</option>
+          <option>3.0 — Intermediate</option>
+          <option>3.5 — Intermediate+</option>
+          <option>4.0 — Advanced</option>
+          <option>4.5 — Advanced+</option>
+          <option>5.0 — Expert</option>
+        </select>
+      </div>
+      <div class="fg"><label>Password</label><input type="password" id="ru-pass" placeholder="Create a password"></div>
+      <button class="btn-block" onclick="doSignup()">Create Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- GAME CONFIRM MODAL -->
+<div class="modal-overlay" id="game-modal">
+  <div class="modal" style="max-width:440px">
+    <button class="modal-close" onclick="document.getElementById('game-modal').classList.remove('open')">&#x2715;</button>
+    <div class="modal-eyebrow">Confirm Match</div>
+    <h2>Schedule<br>Game</h2>
+    <p id="confirm-text" style="font-size:.88rem;color:var(--muted);margin-bottom:24px;font-weight:300">vs. Sarah M. on Apr 20 at 9:00 AM</p>
+    <div class="fg">
+      <label>Reminder</label>
+      <select id="reminder-sel">
+        <option value="60">1 hour before</option>
+        <option value="120">2 hours before</option>
+        <option value="1440" selected>1 day before</option>
+        <option value="2880">2 days before</option>
+      </select>
+    </div>
+    <div class="fg"><label>Notes (Optional)</label><input type="text" id="game-notes" placeholder="e.g. Bring extra balls"></div>
+    <button class="btn-block" onclick="confirmGame()">Confirm &amp; Set Reminder</button>
+  </div>
+</div>
+
+<!-- ═══════ PAGE: HOME ═══════ -->
+<div class="page active" id="page-home">
+  <!-- HERO -->
+  <div id="page-home" style="display:block">
+    <section style="background:var(--green);position:relative;overflow:hidden">
+      <div class="hero-geo"></div>
+      <div class="hero-grain"></div>
+      <div class="hero-inner">
+        <div class="hero-left">
+          <div class="hero-eyebrow">
+            <div class="eyebrow-line"></div>
+            <div class="eyebrow-text">Local Tennis Community</div>
+          </div>
+          <h1 class="hero-h1">Serve Your<em>City.</em></h1>
+          <p class="hero-body">Find players at your level, schedule matches, record scores, and compete on local leaderboards. Tennis has never been this connected.</p>
+          <div class="hero-actions">
+            <button class="btn-gold" onclick="openAuth('signup')">Find Players Near You</button>
+            <button class="btn-outline-cream" onclick="goTo('leaderboard')">View Rankings</button>
+          </div>
+        </div>
+        <div class="hero-right">
+          <div class="hero-card">
+            <div class="hero-card-label">Top Players — Oceanport, NJ</div>
+            <div class="mini-player">
+              <div class="mp-rank">1</div>
+              <div class="mp-avatar">ML</div>
+              <div class="mp-info"><div class="mp-name">Marcus L.</div><div class="mp-detail">Oceanport · 3.5 NTRP</div></div>
+              <div class="mp-wins">18W</div>
+            </div>
+            <div class="mini-player">
+              <div class="mp-rank">2</div>
+              <div class="mp-avatar" style="background:#6B4A8B">DK</div>
+              <div class="mp-info"><div class="mp-name">Dana K.</div><div class="mp-detail">Long Branch · 4.0 NTRP</div></div>
+              <div class="mp-wins">14W</div>
+            </div>
+            <div class="mini-player" style="background:rgba(184,150,90,0.06);border-radius:2px;padding:8px">
+              <div class="mp-rank" style="color:var(--gold)">3</div>
+              <div class="mp-avatar" style="background:var(--green3)">ME</div>
+              <div class="mp-info"><div class="mp-name" style="color:var(--gold)">You</div><div class="mp-detail">Oceanport · 3.5 NTRP</div></div>
+              <div class="mp-wins" style="color:var(--gold2)">12W</div>
+            </div>
+            <div class="mini-player">
+              <div class="mp-rank">4</div>
+              <div class="mp-avatar" style="background:#8B4513">JT</div>
+              <div class="mp-info"><div class="mp-name">James T.</div><div class="mp-detail">Long Branch · 3.5 NTRP</div></div>
+              <div class="mp-wins">11W</div>
+            </div>
+            <div class="mini-player">
+              <div class="mp-rank">5</div>
+              <div class="mp-avatar" style="background:#2E6B44">KR</div>
+              <div class="mp-info"><div class="mp-name">Kevin R.</div><div class="mp-detail">Red Bank · 3.0 NTRP</div></div>
+              <div class="mp-wins">9W</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="hs-item"><div class="hs-num">4,820</div><div class="hs-label">Registered Players</div></div>
+        <div class="hs-item"><div class="hs-num">312</div><div class="hs-label">Cities &amp; Towns</div></div>
+        <div class="hs-item"><div class="hs-num">18,400</div><div class="hs-label">Matches Played</div></div>
+        <div class="hs-item"><div class="hs-num">99%</div><div class="hs-label">Show-Up Rate</div></div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section style="background:var(--cream);padding:0">
+      <div class="features">
+        <div class="section-header">
+          <div class="section-eyebrow"><span>Platform Features</span></div>
+          <div class="section-title">Built for Serious<br><em>Local Play.</em></div>
+        </div>
+        <div class="feat-grid">
+          <div class="feat-card">
+            <div class="feat-num">01</div>
+            <div class="feat-icon">
+              <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="22" cy="22" r="20" stroke="var(--green)" stroke-width="1.5"/>
+                <circle cx="22" cy="22" r="12" stroke="var(--green)" stroke-width="1.5"/>
+                <path d="M22 2v40M2 22h40" stroke="var(--green)" stroke-width="1.5"/>
+                <circle cx="22" cy="22" r="3" fill="var(--gold)"/>
+              </svg>
+            </div>
+            <h3>Local Matchmaking</h3>
+            <p>Find players at your skill level within your town or zip code. Filter by NTRP rating, availability, and preferred court surface.</p>
+          </div>
+          <div class="feat-card">
+            <div class="feat-num">02</div>
+            <div class="feat-icon">
+              <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="4" y="8" width="36" height="32" rx="2" stroke="var(--green)" stroke-width="1.5"/>
+                <path d="M4 16h36" stroke="var(--green)" stroke-width="1.5"/>
+                <path d="M14 4v8M30 4v8" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round"/>
+                <rect x="12" y="22" width="8" height="6" rx="1" fill="var(--gold)" opacity="0.6"/>
+                <rect x="24" y="22" width="8" height="6" rx="1" fill="var(--gold)" opacity="0.3"/>
+              </svg>
+            </div>
+            <h3>Easy Scheduling</h3>
+            <p>Book courts, invite opponents, and lock in game times in seconds. Sync with your calendar and receive automated confirmation.</p>
+          </div>
+          <div class="feat-card">
+            <div class="feat-num">03</div>
+            <div class="feat-icon">
+              <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M8 36V20M16 36V14M24 36V24M32 36V8" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M6 38h32" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round"/>
+                <circle cx="32" cy="8" r="3" fill="var(--gold)"/>
+              </svg>
+            </div>
+            <h3>Score Tracking</h3>
+            <p>Upload match results set by set. Track your win rate, performance trends, and season-over-season progress in full detail.</p>
+          </div>
+          <div class="feat-card">
+            <div class="feat-num">04</div>
+            <div class="feat-icon">
+              <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M22 6a14 14 0 0 1 14 14c0 9-14 20-14 20S8 29 8 20A14 14 0 0 1 22 6z" stroke="var(--green)" stroke-width="1.5"/>
+                <path d="M22 14v8l5 3" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="22" cy="20" r="2" fill="var(--gold)"/>
+              </svg>
+            </div>
+            <h3>Smart Reminders</h3>
+            <p>Never miss a match. Configurable alerts notify you before every game you have scheduled, with options for email and push.</p>
+          </div>
+          <div class="feat-card">
+            <div class="feat-num">05</div>
+            <div class="feat-icon">
+              <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M22 6l4.5 9 10 1.5-7.25 7 1.75 10L22 29l-9 4.5 1.75-10L7.5 16.5l10-1.5z" stroke="var(--green)" stroke-width="1.5" stroke-linejoin="round"/>
+                <circle cx="22" cy="20" r="3" fill="var(--gold)"/>
+              </svg>
+            </div>
+            <h3>Local Leaderboards</h3>
+            <p>Compete for the top spot in your city. Weekly and all-time rankings across every skill tier, filterable by town and rating.</p>
+          </div>
+          <div class="feat-card">
+            <div class="feat-num">06</div>
+            <div class="feat-icon">
+              <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="22" cy="14" r="8" stroke="var(--green)" stroke-width="1.5"/>
+                <path d="M8 38c0-7.732 6.268-14 14-14s14 6.268 14 14" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round"/>
+                <circle cx="22" cy="14" r="3" fill="var(--gold)"/>
+              </svg>
+            </div>
+            <h3>Player Profiles</h3>
+            <p>Build your tennis identity. Showcase your match history, win rate, preferred courts, and availability so others can find you.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ═══════ PAGE: DASHBOARD ═══════ -->
+<div class="page" id="page-dashboard">
+  <div class="inner">
+    <div class="pg-header fade-in">
+      <div class="pg-header-eyebrow">Member Dashboard</div>
+      <h1 id="dash-h1">Good morning, <em id="dash-name">Player</em></h1>
+      <p>Here is what is happening with your tennis this week.</p>
+    </div>
+    <div class="dash-grid fade-in">
+
+      <!-- Upcoming Games -->
+      <div class="dc span2">
+        <div class="dc-label">Upcoming Matches <span class="ct" id="upcoming-ct">2</span></div>
+        <div id="upcoming-list">
+          <div class="game-row">
+            <div class="g-date"><div class="gd">18</div><div class="gm">Apr</div></div>
+            <div class="g-info"><div class="g-opp">vs. Sarah M.</div><div class="g-loc">Riverfront Park Courts, Oceanport</div></div>
+            <div class="g-time">9:00 AM</div>
+          </div>
+          <div class="game-row">
+            <div class="g-date"><div class="gd">22</div><div class="gm">Apr</div></div>
+            <div class="g-info"><div class="g-opp">vs. James T.</div><div class="g-loc">Long Branch Tennis Club</div></div>
+            <div class="g-time">6:30 PM</div>
+          </div>
+        </div>
+        <div class="pg-action" onclick="goTo('schedule')">Schedule New Match</div>
+      </div>
+
+      <!-- Win Rate -->
+      <div class="dc">
+        <div class="dc-label">Win Rate</div>
+        <div class="big-stat" id="wr-big">67%</div>
+        <div class="stat-sub pos">+4 pts this month</div>
+        <div class="twin-stats">
+          <div class="ts-box g"><div class="ts-val" id="st-wins">12</div><div class="ts-lbl">Wins</div></div>
+          <div class="ts-box r"><div class="ts-val" id="st-losses">6</div><div class="ts-lbl">Losses</div></div>
+        </div>
+      </div>
+
+      <!-- Recent Results -->
+      <div class="dc">
+        <div class="dc-label">Recent Results</div>
+        <div id="recent-results">
+          <div class="result-row"><div class="r-opp">Marcus L.</div><span class="pill w">Win</span><div class="r-score">6-3, 7-5</div></div>
+          <div class="result-row"><div class="r-opp">Dana K.</div><span class="pill l">Loss</span><div class="r-score">4-6, 5-7</div></div>
+          <div class="result-row"><div class="r-opp">Tyler B.</div><span class="pill w">Win</span><div class="r-score">6-1, 6-4</div></div>
+        </div>
+        <div class="pg-action" onclick="goTo('scores')" style="margin-top:16px">Upload Score</div>
+      </div>
+
+      <!-- Alerts -->
+      <div class="dc span2">
+        <div class="dc-label">Alerts <span class="ct">3</span></div>
+        <div class="alert-row">
+          <div class="ar-icon a">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.5">
+              <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6V11c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
+            </svg>
+          </div>
+          <div class="ar-body"><h4>Match Reminder: vs. Sarah M.</h4><p>Tomorrow at 9:00 AM — Riverfront Park Courts, Oceanport</p></div>
+          <div class="ar-when">Tomorrow</div>
+        </div>
+        <div class="alert-row">
+          <div class="ar-icon b">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.5">
+              <circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/>
+            </svg>
+          </div>
+          <div class="ar-body"><h4>Match Request — Kevin R.</h4><p>Kevin from Red Bank has requested a match. Respond to confirm.</p></div>
+          <div class="ar-when">2h ago</div>
+        </div>
+        <div class="alert-row">
+          <div class="ar-icon a">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.5">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+            </svg>
+          </div>
+          <div class="ar-body"><h4>Leaderboard Update</h4><p>You moved up to #3 in Oceanport, NJ this week.</p></div>
+          <div class="ar-when">1d ago</div>
+        </div>
+      </div>
+
+      <!-- Local Rank -->
+      <div class="dc">
+        <div class="dc-label">Local Ranking</div>
+        <div class="rank-block">
+          <div class="rank-big">#3</div>
+          <div class="rank-context">Oceanport, NJ &middot; 3.5 NTRP</div>
+          <div class="rival-row"><div class="rr-num">1</div><div class="rr-av" style="background:#8B6914">ML</div><div class="rr-name">Marcus L.</div><div class="rr-wins">18W</div></div>
+          <div class="rival-row"><div class="rr-num">2</div><div class="rr-av" style="background:#6B4A8B">DK</div><div class="rr-name">Dana K.</div><div class="rr-wins">14W</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ PAGE: SCHEDULE ═══════ -->
+<div class="page" id="page-schedule">
+  <div class="inner">
+    <div class="pg-header fade-in">
+      <div class="pg-header-eyebrow">Match Scheduling</div>
+      <h1><em>Schedule</em> a Game</h1>
+      <p>Select your preferences to find available players in your area.</p>
+    </div>
+    <div class="sched-layout fade-in">
+      <div>
+        <div class="form-card" style="margin-bottom:16px">
+          <h3>Match Preferences</h3>
+          <div class="fg"><label>Your Town / City</label><input type="text" id="sc-city" placeholder="Oceanport, NJ" value="Oceanport, NJ"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+            <div class="fg"><label>Date</label><input type="date" id="sc-date"></div>
+            <div class="fg"><label>Time</label><input type="time" id="sc-time" value="09:00"></div>
+          </div>
+          <div class="fg">
+            <label>Court Surface</label>
+            <div class="surface-grid">
+              <div class="surf-opt sel" onclick="selSurf(this,'Hard')"><div class="surf-dot hard"></div><span>Hard</span></div>
+              <div class="surf-opt" onclick="selSurf(this,'Clay')"><div class="surf-dot clay"></div><span>Clay</span></div>
+              <div class="surf-opt" onclick="selSurf(this,'Grass')"><div class="surf-dot grass"></div><span>Grass</span></div>
+              <div class="surf-opt" onclick="selSurf(this,'Indoor')"><div class="surf-dot indoor"></div><span>Indoor</span></div>
+            </div>
+          </div>
+          <div class="fg">
+            <label>Skill Level</label>
+            <select id="sc-skill">
+              <option>Any Level</option>
+              <option>3.0</option>
+              <option selected>3.5</option>
+              <option>4.0</option>
+              <option>4.5</option>
+            </select>
+          </div>
+          <button class="btn-block" onclick="toast('Showing available players near ' + document.getElementById('sc-city').value)">Search Players</button>
+        </div>
+        <div class="form-card">
+          <h3>Court &amp; Venue</h3>
+          <div class="fg"><label>Court Name / Address</label><input type="text" id="sc-venue" placeholder="e.g. Riverfront Park Courts"></div>
+          <button class="btn-block" id="invite-btn" onclick="openGameModal()" style="opacity:.45" disabled>Send Game Invitation</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="dc" style="border-radius:3px;border:1px solid var(--border);background:var(--white);padding:28px">
+          <div class="dc-label">Available Players <span class="ct">6</span></div>
+          <div id="players-list">
+            <div class="player-tile" onclick="pickPlayer(this,'Sarah M.','3.5','Oceanport')">
+              <div class="pt-av" style="background:var(--green3)">SM</div>
+              <div class="pt-info"><div class="pt-name">Sarah M.</div><div class="pt-sub">Oceanport &middot; 3.5 NTRP</div></div>
+              <div class="pt-rating">4.8</div>
+            </div>
+            <div class="player-tile" onclick="pickPlayer(this,'James T.','3.5','Long Branch')">
+              <div class="pt-av" style="background:#8B4513">JT</div>
+              <div class="pt-info"><div class="pt-name">James T.</div><div class="pt-sub">Long Branch &middot; 3.5 NTRP</div></div>
+              <div class="pt-rating">4.6</div>
+            </div>
+            <div class="player-tile" onclick="pickPlayer(this,'Marcus L.','3.5','Oceanport')">
+              <div class="pt-av" style="background:#8B6914">ML</div>
+              <div class="pt-info"><div class="pt-name">Marcus L.</div><div class="pt-sub">Oceanport &middot; 3.5 NTRP</div></div>
+              <div class="pt-rating">4.9</div>
+            </div>
+            <div class="player-tile" onclick="pickPlayer(this,'Dana K.','4.0','Asbury Park')">
+              <div class="pt-av" style="background:#6B4A8B">DK</div>
+              <div class="pt-info"><div class="pt-name">Dana K.</div><div class="pt-sub">Asbury Park &middot; 4.0 NTRP</div></div>
+              <div class="pt-rating">4.7</div>
+            </div>
+            <div class="player-tile" onclick="pickPlayer(this,'Kevin R.','3.0','Red Bank')">
+              <div class="pt-av" style="background:var(--green2)">KR</div>
+              <div class="pt-info"><div class="pt-name">Kevin R.</div><div class="pt-sub">Red Bank &middot; 3.0 NTRP</div></div>
+              <div class="pt-rating">4.5</div>
+            </div>
+            <div class="player-tile" onclick="pickPlayer(this,'Tyler B.','3.5','Ocean Township')">
+              <div class="pt-av" style="background:#8B3A3A">TB</div>
+              <div class="pt-info"><div class="pt-name">Tyler B.</div><div class="pt-sub">Ocean Township &middot; 3.5 NTRP</div></div>
+              <div class="pt-rating">4.4</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ PAGE: SCORES ═══════ -->
+<div class="page" id="page-scores">
+  <div class="inner">
+    <div class="pg-header fade-in">
+      <div class="pg-header-eyebrow">Match Results</div>
+      <h1><em>Score</em> History</h1>
+      <p>Upload results and track your performance over every season.</p>
+    </div>
+    <div class="fade-in" style="display:grid;grid-template-columns:380px 1fr;gap:20px">
+      <div class="form-card" style="align-self:start">
+        <h3>Upload Result</h3>
+        <div class="fg"><label>Opponent</label><input type="text" id="sc-opp" placeholder="Opponent name"></div>
+        <div class="fg"><label>Date Played</label><input type="date" id="sc-date2"></div>
+        <div id="sets-wrap">
+          <div class="set-block">
+            <div class="set-head">Set 1</div>
+            <div class="set-row">
+              <div><div style="font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:center;margin-bottom:6px">You</div><input class="set-inp" type="number" min="0" max="7" placeholder="6"></div>
+              <div class="set-dash">&ndash;</div>
+              <div><div style="font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:center;margin-bottom:6px">Opp.</div><input class="set-inp" type="number" min="0" max="7" placeholder="4"></div>
+            </div>
+          </div>
+        </div>
+        <button class="add-set" onclick="addSet()">+ Add Set</button>
+        <div class="fg"><label>Location</label><input type="text" id="sc-loc" placeholder="Court name or address"></div>
+        <div class="fg"><label>Notes (Optional)</label><input type="text" id="sc-note" placeholder="e.g. Great tiebreak in 2nd set"></div>
+        <button class="btn-block" onclick="submitScore()">Submit Result</button>
+      </div>
+
+      <div>
+        <div style="background:var(--white);border:1px solid var(--border);border-radius:3px;overflow:hidden">
+          <div style="padding:22px 28px;border-bottom:1px solid var(--border)">
+            <div class="dc-label" style="margin-bottom:0">Match History</div>
+          </div>
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Opponent</th>
+                <th>Score</th>
+                <th>Result</th>
+              </tr>
+            </thead>
+            <tbody id="score-tbody">
+              <tr><td style="color:var(--muted);font-size:.85rem">Apr 10, 2026</td><td style="font-weight:600">Marcus L.</td><td><span class="score-val" style="color:var(--green)">6-3, 7-5</span></td><td><span class="pill w">Win</span></td></tr>
+              <tr><td style="color:var(--muted);font-size:.85rem">Apr 5, 2026</td><td style="font-weight:600">Dana K.</td><td><span class="score-val" style="color:var(--loss)">4-6, 5-7</span></td><td><span class="pill l">Loss</span></td></tr>
+              <tr><td style="color:var(--muted);font-size:.85rem">Mar 29, 2026</td><td style="font-weight:600">Tyler B.</td><td><span class="score-val" style="color:var(--green)">6-1, 6-4</span></td><td><span class="pill w">Win</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ PAGE: LEADERBOARD ═══════ -->
+<div class="page" id="page-leaderboard">
+  <div class="inner">
+    <div class="pg-header fade-in">
+      <div class="pg-header-eyebrow">Community Rankings</div>
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap">
+        <h1>Local <em>Leaderboard</em></h1>
+        <select style="font-family:'Outfit';font-size:.8rem;font-weight:600;padding:10px 16px;border:1px solid var(--border);border-radius:2px;background:var(--white);color:var(--ink);cursor:pointer;outline:none;letter-spacing:.06em;text-transform:uppercase" onchange="toast('Filtering by ' + this.value)">
+          <option>All Towns</option>
+          <option>Oceanport, NJ</option>
+          <option>Long Branch, NJ</option>
+          <option>Red Bank, NJ</option>
+          <option>Asbury Park, NJ</option>
+        </select>
+      </div>
+    </div>
+    <div class="fade-in" style="background:var(--white);border:1px solid var(--border);border-radius:3px;overflow:hidden">
+      <table class="lb-table">
+        <thead>
+          <tr>
+            <th style="width:60px">Rank</th>
+            <th>Player</th>
+            <th>Town</th>
+            <th>Level</th>
+            <th>Wins</th>
+            <th>Win Rate</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><div class="lb-rank r1">1</div></td>
+            <td><div style="display:flex;align-items:center;gap:12px"><div class="lb-av" style="background:#8B6914">ML</div><div><div class="lb-name">Marcus L.</div><div style="font-size:.72rem;color:var(--muted)">4.8 avg. rating</div></div></div></td>
+            <td style="color:var(--muted);font-size:.85rem">Oceanport, NJ</td>
+            <td><span class="ntrp">3.5</span></td>
+            <td class="lb-wins-v">18</td>
+            <td style="color:var(--muted);font-size:.85rem">82%</td>
+          </tr>
+          <tr>
+            <td><div class="lb-rank r2">2</div></td>
+            <td><div style="display:flex;align-items:center;gap:12px"><div class="lb-av" style="background:#6B4A8B">DK</div><div><div class="lb-name">Dana K.</div><div style="font-size:.72rem;color:var(--muted)">4.7 avg. rating</div></div></div></td>
+            <td style="color:var(--muted);font-size:.85rem">Long Branch, NJ</td>
+            <td><span class="ntrp">4.0</span></td>
+            <td class="lb-wins-v">14</td>
+            <td style="color:var(--muted);font-size:.85rem">78%</td>
+          </tr>
+          <tr style="background:rgba(27,58,45,0.025)">
+            <td><div class="lb-rank r3">3</div></td>
+            <td><div style="display:flex;align-items:center;gap:12px"><div class="lb-av" style="background:var(--green3)">ME</div><div><div class="lb-name" style="color:var(--green)">You</div><div style="font-size:.72rem;color:var(--muted)">4.6 avg. rating</div></div></div></td>
+            <td style="color:var(--muted);font-size:.85rem">Oceanport, NJ</td>
+            <td><span class="ntrp">3.5</span></td>
+            <td class="lb-wins-v">12</td>
+            <td style="color:var(--muted);font-size:.85rem">67%</td>
+          </tr>
+          <tr>
+            <td><div class="lb-rank">4</div></td>
+            <td><div style="display:flex;align-items:center;gap:12px"><div class="lb-av" style="background:#8B4513">JT</div><div><div class="lb-name">James T.</div><div style="font-size:.72rem;color:var(--muted)">4.6 avg. rating</div></div></div></td>
+            <td style="color:var(--muted);font-size:.85rem">Long Branch, NJ</td>
+            <td><span class="ntrp">3.5</span></td>
+            <td class="lb-wins-v">11</td>
+            <td style="color:var(--muted);font-size:.85rem">65%</td>
+          </tr>
+          <tr>
+            <td><div class="lb-rank">5</div></td>
+            <td><div style="display:flex;align-items:center;gap:12px"><div class="lb-av" style="background:var(--green2)">KR</div><div><div class="lb-name">Kevin R.</div><div style="font-size:.72rem;color:var(--muted)">4.5 avg. rating</div></div></div></td>
+            <td style="color:var(--muted);font-size:.85rem">Red Bank, NJ</td>
+            <td><span class="ntrp">3.0</span></td>
+            <td class="lb-wins-v">9</td>
+            <td style="color:var(--muted);font-size:.85rem">60%</td>
+          </tr>
+          <tr>
+            <td><div class="lb-rank">6</div></td>
+            <td><div style="display:flex;align-items:center;gap:12px"><div class="lb-av" style="background:#8B3A3A">TB</div><div><div class="lb-name">Tyler B.</div><div style="font-size:.72rem;color:var(--muted)">4.4 avg. rating</div></div></div></td>
+            <td style="color:var(--muted);font-size:.85rem">Ocean Township, NJ</td>
+            <td><span class="ntrp">3.5</span></td>
+            <td class="lb-wins-v">8</td>
+            <td style="color:var(--muted);font-size:.85rem">57%</td>
+          </tr>
+          <tr>
+            <td><div class="lb-rank">7</div></td>
+            <td><div style="display:flex;align-items:center;gap:12px"><div class="lb-av" style="background:#4682B4">SC</div><div><div class="lb-name">Sandra C.</div><div style="font-size:.72rem;color:var(--muted)">4.3 avg. rating</div></div></div></td>
+            <td style="color:var(--muted);font-size:.85rem">Asbury Park, NJ</td>
+            <td><span class="ntrp">4.0</span></td>
+            <td class="lb-wins-v">7</td>
+            <td style="color:var(--muted);font-size:.85rem">54%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ PAGE: ALERTS ═══════ -->
+<div class="page" id="page-alerts">
+  <div class="inner">
+    <div class="pg-header fade-in">
+      <div class="pg-header-eyebrow">Notifications</div>
+      <h1>Alerts &amp; <em>Reminders</em></h1>
+      <p>Manage your notification preferences and review active alerts.</p>
+    </div>
+    <div class="fade-in" style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+      <div>
+        <div style="background:var(--white);border:1px solid var(--border);border-radius:3px;padding:28px;margin-bottom:20px">
+          <div class="dc-label" style="margin-bottom:0;padding-bottom:16px;border-bottom:1px solid var(--border)">Notification Preferences</div>
+          <div class="pref-row">
+            <div><div class="pref-label">Match Reminders</div><div class="pref-sub">Alerts before each scheduled match</div></div>
+            <label class="toggle"><input type="checkbox" checked><span class="tog-track"></span></label>
+          </div>
+          <div class="pref-row">
+            <div><div class="pref-label">Match Requests</div><div class="pref-sub">When another player invites you</div></div>
+            <label class="toggle"><input type="checkbox" checked><span class="tog-track"></span></label>
+          </div>
+          <div class="pref-row">
+            <div><div class="pref-label">Ranking Changes</div><div class="pref-sub">When your local ranking updates</div></div>
+            <label class="toggle"><input type="checkbox" checked><span class="tog-track"></span></label>
+          </div>
+          <div class="pref-row" style="border-bottom:none">
+            <div><div class="pref-label">Score Confirmations</div><div class="pref-sub">When opponents confirm your result</div></div>
+            <label class="toggle"><input type="checkbox"><span class="tog-track"></span></label>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="dc-label" style="margin-bottom:14px;border-bottom:1px solid var(--border);padding-bottom:12px">Active Alerts</div>
+        <div id="alerts-list">
+          <div class="alert-card">
+            <div class="ac-icon" style="background:rgba(27,58,45,0.07)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.5">
+                <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6V11c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
+              </svg>
+            </div>
+            <div class="ac-body"><h4>Match Reminder: vs. Sarah M.</h4><p>Tomorrow at 9:00 AM &middot; Riverfront Park Courts</p></div>
+            <div class="ac-when">Tomorrow</div>
+          </div>
+          <div class="alert-card">
+            <div class="ac-icon" style="background:rgba(184,150,90,0.1)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.5">
+                <circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/>
+              </svg>
+            </div>
+            <div class="ac-body"><h4>Match Request — Kevin R.</h4><p>Kevin from Red Bank has requested a match with you</p></div>
+            <div class="ac-when">2h ago</div>
+          </div>
+          <div class="alert-card">
+            <div class="ac-icon" style="background:rgba(27,58,45,0.07)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.5">
+                <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6V11c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
+              </svg>
+            </div>
+            <div class="ac-body"><h4>Match Reminder: vs. James T.</h4><p>Apr 22 at 6:30 PM &middot; Long Branch Tennis Club</p></div>
+            <div class="ac-when">In 8 days</div>
+          </div>
+          <div class="alert-card">
+            <div class="ac-icon" style="background:rgba(27,58,45,0.07)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.5">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+              </svg>
+            </div>
+            <div class="ac-body"><h4>Ranking Update</h4><p>You moved up to #3 in Oceanport this week</p></div>
+            <div class="ac-when">1d ago</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ PAGE: PROFILE ═══════ -->
+<div class="page" id="page-profile">
+  <div style="padding-top:68px">
+    <div class="profile-banner">
+      <div class="prof-av" id="prof-av">M</div>
+      <div class="prof-meta">
+        <h2 id="prof-name">Player Name</h2>
+        <div class="tags">
+          <div class="prof-tag" id="prof-city-tag">Oceanport, NJ</div>
+          <div class="prof-tag" id="prof-skill-tag">3.5 NTRP</div>
+          <div class="prof-tag">Member since April 2026</div>
+        </div>
+      </div>
+    </div>
+    <div class="inner">
+      <div class="prof-stats fade-in">
+        <div class="ps-box"><div class="ps-val" id="ps-w">12</div><div class="ps-lbl">Wins</div></div>
+        <div class="ps-box"><div class="ps-val" id="ps-l" style="color:var(--loss)">6</div><div class="ps-lbl">Losses</div></div>
+        <div class="ps-box"><div class="ps-val" id="ps-wr">67%</div><div class="ps-lbl">Win Rate</div></div>
+        <div class="ps-box"><div class="ps-val">#3</div><div class="ps-lbl">Local Rank</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px" class="fade-in">
+        <div class="form-card">
+          <h3>Edit Profile</h3>
+          <div class="fg"><label>Display Name</label><input type="text" id="e-name" placeholder="Your full name"></div>
+          <div class="fg"><label>City / Town</label><input type="text" id="e-city" placeholder="Oceanport, NJ"></div>
+          <div class="fg">
+            <label>Skill Level</label>
+            <select id="e-skill">
+              <option>2.5 — Beginner</option>
+              <option>3.0 — Intermediate</option>
+              <option selected>3.5 — Intermediate+</option>
+              <option>4.0 — Advanced</option>
+              <option>4.5 — Advanced+</option>
+            </select>
+          </div>
+          <div class="fg"><label>Bio</label><input type="text" id="e-bio" placeholder="Tell other players about your game"></div>
+          <button class="btn-block" onclick="saveProfile()">Save Changes</button>
+        </div>
+        <div class="form-card">
+          <h3>Preferred Courts</h3>
+          <div style="margin-top:4px">
+            <div class="game-row">
+              <div class="g-info"><div class="g-opp">Riverfront Park Courts</div><div class="g-loc">Oceanport, NJ &middot; Hard</div></div>
+            </div>
+            <div class="game-row">
+              <div class="g-info"><div class="g-opp">Long Branch Tennis Club</div><div class="g-loc">Long Branch, NJ &middot; Hard &amp; Clay</div></div>
+            </div>
+          </div>
+          <div class="pg-action" style="margin-top:14px">Add Court</div>
+          <div style="margin-top:28px">
+            <div class="dc-label" style="margin-bottom:14px">Availability</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <span style="background:rgba(27,58,45,0.08);color:var(--green);font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:6px 14px;border-radius:2px;border:1px solid rgba(27,58,45,0.15)">Weekday AM</span>
+              <span style="background:rgba(27,58,45,0.08);color:var(--green);font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:6px 14px;border-radius:2px;border:1px solid rgba(27,58,45,0.15)">Weekend AM</span>
+              <span style="background:var(--cream2);color:var(--muted);font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:6px 14px;border-radius:2px;border:1px solid var(--border);cursor:pointer">Weekday PM</span>
+              <span style="background:var(--cream2);color:var(--muted);font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:6px 14px;border-radius:2px;border:1px solid var(--border);cursor:pointer">Weekend PM</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:32px">
+        <button class="btn-ghost" style="border-color:var(--loss);color:var(--loss)" onclick="logout()">Sign Out</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let user = JSON.parse(localStorage.getItem('au_user') || 'null');
+let selOpp = '';
+let selSurface = 'Hard';
+let setNum = 1;
+let scores = JSON.parse(localStorage.getItem('au_scores') || '[]');
+let games = JSON.parse(localStorage.getItem('au_games') || '[]');
+let selOppEl = null;
+
+window.addEventListener('load', () => {
+  setTimeout(() => document.getElementById('loader').classList.add('out'), 1400);
+  const d = new Date().toISOString().split('T')[0];
+  ['sc-date','sc-date2'].forEach(id => { const el = document.getElementById(id); if (el) el.value = d; });
+  if (user) applyUser(user);
+});
+
+function goTo(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const pg = document.getElementById('page-' + id);
+  if (!pg) return;
+  if (id !== 'home' && id !== 'leaderboard' && !user) { openAuth('signup'); return; }
+  pg.classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function openAuth(tab) {
+  document.getElementById('auth-modal').classList.add('open');
+  switchTab(tab);
+}
+function closeAuth() { document.getElementById('auth-modal').classList.remove('open'); }
+function switchTab(tab) {
+  document.getElementById('login-form').style.display = tab === 'login' ? 'block' : 'none';
+  document.getElementById('signup-form').style.display = tab === 'signup' ? 'block' : 'none';
+  document.getElementById('tab-in').classList.toggle('active', tab === 'login');
+  document.getElementById('tab-up').classList.toggle('active', tab === 'signup');
+}
+function doLogin() {
+  const email = document.getElementById('li-email').value.trim();
+  const pass = document.getElementById('li-pass').value;
+  if (!email || !pass) { toast('Please complete all fields'); return; }
+  const stored = JSON.parse(localStorage.getItem('au_user') || 'null');
+  if (stored && stored.email === email) {
+    user = stored; applyUser(stored); closeAuth();
+    toast('Welcome back, ' + stored.name.split(' ')[0]); goTo('dashboard');
+  } else { toast('No account found — please sign up'); }
+}
+function demoLogin() {
+  const demo = { name: 'Demo Player', email: 'demo@aceup.tennis', city: 'Oceanport, NJ', skill: '3.5 — Intermediate+' };
+  user = demo; applyUser(demo); closeAuth(); toast('Demo account loaded'); goTo('dashboard');
+}
+function doSignup() {
+  const name = document.getElementById('ru-name').value.trim();
+  const email = document.getElementById('ru-email').value.trim();
+  const city = document.getElementById('ru-city').value.trim();
+  const skill = document.getElementById('ru-skill').value;
+  const pass = document.getElementById('ru-pass').value;
+  if (!name || !email || !city || !skill || !pass) { toast('Please complete all fields'); return; }
+  user = { name, email, city, skill };
+  localStorage.setItem('au_user', JSON.stringify(user));
+  applyUser(user); closeAuth(); toast('Account created. Welcome, ' + name.split(' ')[0]); goTo('dashboard');
+}
+function applyUser(u) {
+  document.getElementById('public-nav').style.display = 'none';
+  document.getElementById('public-actions').style.display = 'none';
+  document.getElementById('user-nav').style.display = 'flex';
+  const initials = u.name.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase();
+  document.getElementById('av-btn').textContent = initials;
+  document.getElementById('dash-name').textContent = u.name.split(' ')[0];
+  document.getElementById('prof-name').textContent = u.name.toUpperCase();
+  document.getElementById('prof-av').textContent = initials;
+  document.getElementById('prof-city-tag').textContent = u.city;
+  document.getElementById('prof-skill-tag').textContent = u.skill.split(' ')[0] + ' NTRP';
+  const en = document.getElementById('e-name'); if (en) en.value = u.name;
+  const ec = document.getElementById('e-city'); if (ec) ec.value = u.city;
+  const sc = document.getElementById('sc-city'); if (sc) sc.value = u.city;
+}
+function logout() {
+  user = null;
+  document.getElementById('public-nav').style.display = 'flex';
+  document.getElementById('public-actions').style.display = 'flex';
+  document.getElementById('user-nav').style.display = 'none';
+  goTo('home'); toast('Signed out successfully');
+}
+
+function selSurf(el, val) {
+  document.querySelectorAll('.surf-opt').forEach(s => s.classList.remove('sel'));
+  el.classList.add('sel'); selSurface = val;
+}
+function pickPlayer(el, name, skill, town) {
+  if (selOppEl) selOppEl.classList.remove('sel');
+  el.classList.add('sel'); selOppEl = el; selOpp = name;
+  const btn = document.getElementById('invite-btn');
+  btn.disabled = false; btn.style.opacity = '1';
+}
+function openGameModal() {
+  if (!selOpp) { toast('Please select a player first'); return; }
+  const date = document.getElementById('sc-date').value;
+  const time = document.getElementById('sc-time').value;
+  const fmt = date ? new Date(date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'TBD';
+  document.getElementById('confirm-text').textContent = 'vs. ' + selOpp + ' on ' + fmt + ' at ' + (time || 'TBD');
+  document.getElementById('game-modal').classList.add('open');
+}
+function confirmGame() {
+  const date = document.getElementById('sc-date').value;
+  const time = document.getElementById('sc-time').value;
+  const venue = document.getElementById('sc-venue').value || 'Local Court';
+  games.unshift({ opponent: selOpp, date, time, venue, court: selSurface });
+  localStorage.setItem('au_games', JSON.stringify(games));
+  document.getElementById('game-modal').classList.remove('open');
+  addAlertEntry(selOpp, date, time, venue);
+  addUpcomingRow(selOpp, date, time, venue);
+  toast('Match scheduled with ' + selOpp + '. Reminder set.');
+}
+function addAlertEntry(opp, date, time, venue) {
+  const fmt = date ? new Date(date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'TBD';
+  const el = document.createElement('div');
+  el.className = 'alert-card';
+  el.innerHTML = `<div class="ac-icon" style="background:rgba(27,58,45,0.07)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.5"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6V11c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg></div><div class="ac-body"><h4>Reminder: vs. ${opp}</h4><p>${fmt} at ${time} &middot; ${venue}</p></div><div class="ac-when">${fmt}</div>`;
+  const list = document.getElementById('alerts-list');
+  if (list) list.prepend(el);
+}
+function addUpcomingRow(opp, date, time, venue) {
+  const d = date ? new Date(date + 'T12:00:00') : new Date();
+  const day = d.getDate();
+  const mon = d.toLocaleDateString('en-US', { month: 'short' });
+  const el = document.createElement('div');
+  el.className = 'game-row';
+  el.innerHTML = `<div class="g-date"><div class="gd">${day}</div><div class="gm">${mon}</div></div><div class="g-info"><div class="g-opp">vs. ${opp}</div><div class="g-loc">${venue}</div></div><div class="g-time">${time}</div>`;
+  const ul = document.getElementById('upcoming-list');
+  if (ul) ul.prepend(el);
+  const ct = document.getElementById('upcoming-ct');
+  if (ct) ct.textContent = parseInt(ct.textContent) + 1;
+}
+
+let setCount = 1;
+function addSet() {
+  setCount++;
+  const wrap = document.getElementById('sets-wrap');
+  const div = document.createElement('div');
+  div.className = 'set-block';
+  div.innerHTML = `<div class="set-head" style="margin-top:12px">Set ${setCount}</div><div class="set-row"><div><div style="font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:center;margin-bottom:6px">You</div><input class="set-inp" type="number" min="0" max="7" placeholder="6"></div><div class="set-dash">&ndash;</div><div><div style="font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:center;margin-bottom:6px">Opp.</div><input class="set-inp" type="number" min="0" max="7" placeholder="4"></div></div>`;
+  wrap.appendChild(div);
+}
+function submitScore() {
+  const opp = document.getElementById('sc-opp').value.trim();
+  const date = document.getElementById('sc-date2').value;
+  if (!opp) { toast('Please enter opponent name'); return; }
+  const inputs = document.querySelectorAll('#sets-wrap .set-inp');
+  let str = ''; let mw = 0, ow = 0;
+  for (let i = 0; i < inputs.length; i += 2) {
+    const me = inputs[i].value || '6'; const op = inputs[i+1].value || '4';
+    if (i > 0) str += ', ';
+    str += me + '-' + op;
+    parseInt(me) > parseInt(op) ? mw++ : ow++;
+  }
+  const won = mw > ow;
+  const fmt = date ? new Date(date + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Today';
+  const row = document.createElement('tr');
+  row.innerHTML = `<td style="color:var(--muted);font-size:.85rem">${fmt}</td><td style="font-weight:600">${opp}</td><td><span class="score-val" style="color:${won?'var(--green)':'var(--loss)'}">${str}</span></td><td><span class="pill ${won?'w':'l'}">${won?'Win':'Loss'}</span></td>`;
+  const tb = document.getElementById('score-tbody');
+  if (tb) tb.prepend(row);
+  scores.unshift({ opp, date, score: str, won });
+  localStorage.setItem('au_scores', JSON.stringify(scores));
+  const tw = scores.filter(s=>s.won).length + 12;
+  const tl = scores.filter(s=>!s.won).length + 6;
+  const wr = Math.round(tw/(tw+tl)*100);
+  ['st-wins','ps-w'].forEach(id => { const el = document.getElementById(id); if(el) el.textContent = tw; });
+  ['st-losses','ps-l'].forEach(id => { const el = document.getElementById(id); if(el) el.textContent = tl; });
+  ['wr-big','ps-wr'].forEach(id => { const el = document.getElementById(id); if(el) el.textContent = wr+'%'; });
+  document.getElementById('sc-opp').value = '';
+  toast('Result submitted successfully');
+}
+function saveProfile() {
+  if (!user) return;
+  user.name = document.getElementById('e-name').value || user.name;
+  user.city = document.getElementById('e-city').value || user.city;
+  user.skill = document.getElementById('e-skill').value || user.skill;
+  localStorage.setItem('au_user', JSON.stringify(user));
+  applyUser(user); toast('Profile updated');
+}
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2600);
+}
+</script>
+</body>
+</html>
